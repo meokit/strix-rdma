@@ -1,0 +1,33 @@
+--- a/drivers/thunderbolt/stream.c
++++ b/drivers/thunderbolt/stream.c
+@@ -1238,7 +1238,7 @@
+ 		}
+ 	}
+ 
+-	while (nbytes < iov_iter_count(to)) {
++	while (iov_iter_count(to)) {
+ 		struct tbstream_frame *sf;
+ 		size_t size, sf_size;
+ 
+@@ -1260,7 +1260,7 @@
+ 		}
+ 
+ 		sf_size = tb_ring_frame_size(&sf->frame);
+-		size = min(iov_iter_count(to) - nbytes, sf_size);
++		size = min(iov_iter_count(to), sf_size);
+ 
+ 		if (copy_page_to_iter(sf->page, sf->offset, size, to) != size) {
+ 			ret = -EFAULT;
+@@ -1344,10 +1344,10 @@
+ 		}
+ 	}
+ 
+-	while (nbytes < iov_iter_count(from)) {
++	while (iov_iter_count(from)) {
+ 		size_t size;
+ 
+-		size = min(iov_iter_count(from) - nbytes, TB_MAX_FRAME_SIZE);
++		size = min(iov_iter_count(from), TB_MAX_FRAME_SIZE);
+ 		ret = tbstream_dev_send_data(sdev, from, size);
+ 		if (ret) {
+ 			/*
