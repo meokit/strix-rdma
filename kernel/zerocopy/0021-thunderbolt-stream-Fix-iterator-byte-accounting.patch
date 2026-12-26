@@ -1,6 +1,19 @@
+From 86cdf2be2e32e1749fe6916bf248a038c8ce3d60 Mon Sep 17 00:00:00 2001
+From: meokit <meokit@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 14:14:09 +0800
+Subject: [PATCH] thunderbolt: stream: Fix remaining length in read_iter and
+ write_iter
+
+The page helpers advance the iterator. Subtracting bytes transferred a second time creates short interior frames on multi-page writes and short reads.
+---
+ drivers/thunderbolt/stream.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/thunderbolt/stream.c b/drivers/thunderbolt/stream.c
+index f7556c6..1ae5fb9 100644
 --- a/drivers/thunderbolt/stream.c
 +++ b/drivers/thunderbolt/stream.c
-@@ -1238,7 +1238,7 @@
+@@ -1238,7 +1238,7 @@ tbstream_dev_fops_read_iter(struct kiocb *kiocb, struct iov_iter *to)
  		}
  	}
  
@@ -9,7 +22,7 @@
  		struct tbstream_frame *sf;
  		size_t size, sf_size;
  
-@@ -1260,7 +1260,7 @@
+@@ -1260,7 +1260,7 @@ tbstream_dev_fops_read_iter(struct kiocb *kiocb, struct iov_iter *to)
  		}
  
  		sf_size = tb_ring_frame_size(&sf->frame);
@@ -18,7 +31,7 @@
  
  		if (copy_page_to_iter(sf->page, sf->offset, size, to) != size) {
  			ret = -EFAULT;
-@@ -1344,10 +1344,10 @@
+@@ -1344,10 +1344,10 @@ tbstream_dev_fops_write_iter(struct kiocb *kiocb, struct iov_iter *from)
  		}
  	}
  
@@ -31,3 +44,6 @@
  		ret = tbstream_dev_send_data(sdev, from, size);
  		if (ret) {
  			/*
+-- 
+2.51.0
+
